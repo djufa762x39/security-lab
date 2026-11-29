@@ -40,6 +40,7 @@ public sealed class CredentialVerifier(
             && await store.TryClearFailuresAsync(record.AccountId, now, ct))
             return new CredentialResult(
                 true,
+                record.Role,
                 record.AccountId,
                 record.Status,
                 Email: record.Email,

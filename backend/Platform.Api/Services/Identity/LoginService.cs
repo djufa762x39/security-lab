@@ -24,7 +24,8 @@ internal sealed class LoginService(
     IdentityAuditProducer audit,
     IEmailSender emailSender,
     TimeProvider clock,
-    ILogger<LoginService> logger) : ILoginService
+    ILogger<LoginService> logger,
+    IMfaPolicy mfa) : ILoginService
 {
     public async Task<LoginResult> ExecuteAsync(
         string? email, string? password, string correlationId, string? sourceAddress = null,
@@ -89,12 +90,17 @@ internal sealed class LoginService(
                 actorConfirmed: true);
         }
 
-        var authenticationLevel = mfaEnabled ? AuthenticationLevel.MfaPending : AuthenticationLevel.Active;
+        // US-19: the role requires MFA, but the account has none yet, so it must enroll before anything else.
+        var enrollmentRequired = !mfaEnabled && mfa.IsRequiredFor(check.Role);
+
+        var authLevel = mfaEnabled || enrollmentRequired
+            ? AuthLevel.MfaPending
+            : AuthLevel.Active;
 
         IssuedSession? session;
         try
         {
-            session = await sessions.CreateAsync(check.AccountId, authenticationLevel, ct);
+            session = await sessions.CreateAsync(check.AccountId, authLevel, ct);
         }
         catch (AccountNotActiveException)
         {
@@ -153,7 +159,8 @@ internal sealed class LoginService(
         }
 
         return new LoginResult(
-            LoginOutcome.Success, check.AccountId, session, authenticationLevel == AuthenticationLevel.MfaPending);
+            LoginOutcome.Success, check.AccountId, session, authLevel == AuthLevel.MfaPending,
+            enrollmentRequired);
     }
 
     private static bool IsAcceptable(string? email, string? password) =>

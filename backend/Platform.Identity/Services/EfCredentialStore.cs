@@ -16,6 +16,7 @@ internal sealed class EfCredentialStore(PlatformIdentityDbContext db) : ICredent
                 account.Id,
                 account.Status,
                 account.PasswordHash,
+                account.Role,
                 account.FailedLoginCount,
                 account.LockoutEnd,
                 account.Email,
