@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using Platform.Access.AspNet;
+using Platform.Access.Middleware;
 using Platform.Api.Security.IdentityAccess;
 using Platform.Identity.Interfaces;
 using Platform.Identity.Interfaces.Sessions;

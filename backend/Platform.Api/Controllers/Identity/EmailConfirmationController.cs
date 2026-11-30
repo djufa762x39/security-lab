@@ -2,7 +2,7 @@ using System.Net.Mail;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Platform.Access.AspNet;
+using Platform.Access.Middleware;
 using Platform.Api.Interfaces.Identity;
 using Platform.Api.Modules.Identity.RateLimiting;
 using Platform.Api.Security.IdentityAccess;
