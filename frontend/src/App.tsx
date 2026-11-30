@@ -22,6 +22,7 @@ import TeacherMetadataPage from './pages/TeacherMetadataPage'
 import CompetenciesPage from './pages/CompetenciesPage'
 import SessionsPage from './pages/SessionsPage'
 import LoginHistoryPage from './pages/LoginHistoryPage'
+import PrerequisitesPage from './pages/PrerequisitesPage'
 
 function LoginRoute() {
   const navigate = useNavigate()
@@ -113,6 +114,10 @@ export default function App() {
         <Route path="confirm-email" element={<ConfirmEmailPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="laboratories/:laboratoryId/competencies" element={<CompetenciesPage />} />
+          <Route
+            path="laboratories/:laboratoryId/prerequisites/edit"
+            element={<PrerequisitesPage />}
+          />
           <Route path="account/sessions" element={<SessionsPage />} />
           <Route path="access-demo" element={<><ProtectedApp /><RevisionsSection /></>} />
           <Route path="catalog" element={<LabCatalog />} />

@@ -1,15 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Platform.Access.AspNet;
-using Platform.Api.Interfaces.Identity;
 using Platform.Api.Security.IdentityAccess;
 using Platform.Identity.Interfaces;
+using Platform.Identity.Interfaces.Sessions;
 
 namespace Platform.Api.Controllers.Identity;
 
 [ApiController]
 [Route("api/auth/session-notifications")]
 public sealed class SessionNotificationsController(
-    Platform.Api.Interfaces.Identity.IIdentityContext identity,
+    IIdentityContext identity,
     ISessionNotificationPreferences preferences) : ControllerBase
 {
     [RequireAccess(IdentityAccessActions.SessionNotificationsRead)]
