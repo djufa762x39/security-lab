@@ -45,6 +45,7 @@ using Platform.Identity.Interfaces.Mfa;
 using Platform.Identity.Persistence;
 using Platform.Identity.Persistence.Mfa;
 using Platform.Identity.Services;
+using Platform.Identity.Services.Audit;
 using Platform.LabVisibility.Composition;
 using Platform.LabVisibility.Contracts;
 using Platform.LabVisibility.Infrastructure.Membership;
@@ -182,7 +183,6 @@ var oidcEnabled = builder.Services.AddOidcFederation(builder.Configuration, buil
 builder.Services.AddScoped<ILogoutService, LogoutService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<IMfaService, MfaService>();
-builder.Services.AddScoped<IdentityAuditProducer>();
 
 // IDN-03: politika i subjekat iz sesije za centralni ACC-05 middleware (pre AddAccessControl).
 builder.Services.AddIdentityAuthenticationAccess();
