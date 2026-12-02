@@ -76,6 +76,7 @@ public static class IdentityModule
         services.AddScoped<ICredentialStore, EfCredentialStore>();
         services.AddScoped<IAccountStatusReader, EfAccountStatusReader>();
         services.AddScoped<ICredentialVerifier, CredentialVerifier>();
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddScoped<IEmailConfirmationService, EmailConfirmationService>();
         services.AddScoped<ISessionNotificationPreferences, SessionNotificationPreferences>();
         services.AddScoped<IdentityAuditProducer>();

@@ -16,7 +16,7 @@ using Platform.Audit.Contracts;
 using Platform.Identity.Exceptions.Sessions;
 using Platform.Identity.Interfaces.Sessions;
 using Platform.Identity.Models.Sessions;
-
+using Platform.Identity.Interfaces.Accounts;
 using Platform.Identity.Services.Audit;
 
 namespace Platform.Identity.Tests.Services;
@@ -72,6 +72,12 @@ public class LoginTests
                 (draft, context, _) => _events.Add((draft, context)))
             .ReturnsAsync(AuditWriteResult.Recorded(Guid.NewGuid()));
         _emailSender = new Mock<IEmailSender>();
+        _emailSender.Setup(sender => sender.SendAsync(
+            It.IsAny<string>(),
+            It.IsAny<string>(),
+            It.IsAny<string>(),
+            It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
 
         // Same defaults the old fakes had: wrong credentials, and a session store that issues a session.
         GivenCredentials(CredentialResult.Invalid);
