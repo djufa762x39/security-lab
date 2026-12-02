@@ -1,34 +1,36 @@
 using System.Net;
 using System.Net.Mail;
 using System.Net.Sockets;
-using Platform.Api.Interfaces.Identity;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using Platform.Identity.Interfaces.Accounts;
 
-namespace Platform.Api.Services.Identity;
+namespace Platform.Identity.Services.Accounts;
 
 public sealed class SmtpEmailSender(
     IConfiguration configuration,
     IHostEnvironment environment) : IEmailSender
 {
-    public async Task SendAsync(
+    public async Task<bool> SendAsync(
         string recipient,
         string subject,
         string body,
         CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
+
         var host = configuration["Email:Smtp:Host"];
         var fromAddress = configuration["Email:FromAddress"];
         if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(fromAddress))
-            throw new EmailDeliveryException("Email delivery is not configured.");
+            return false;
 
         var port = configuration.GetValue("Email:Smtp:Port", 587);
         var enableSsl = configuration.GetValue("Email:Smtp:EnableSsl", true);
         var userName = configuration["Email:Smtp:User"];
         var password = configuration["Email:Smtp:Password"];
 
-        if (!enableSsl && !IsInsecureLocalMailpitAllowed(host, port, userName, password))
-            throw new EmailDeliveryException(
-                "Unencrypted SMTP is only allowed for explicitly configured local Mailpit in Development.");
-
+        if (!enableSsl && !IsInsecureLocalMailpitAllowed(host, userName, password))
+            return false;
         try
         {
             using var message = new MailMessage(fromAddress, recipient, subject, body);
@@ -42,16 +44,18 @@ public sealed class SmtpEmailSender(
                 client.Credentials = new NetworkCredential(userName, password);
 
             await client.SendMailAsync(message, ct);
+
+            return true;
         }
         catch (Exception ex) when (ex is SmtpException or InvalidOperationException or ArgumentException or SocketException)
         {
-            throw new EmailDeliveryException("The email could not be delivered.", ex);
+            ct.ThrowIfCancellationRequested();
+            return false;
         }
     }
 
     private bool IsInsecureLocalMailpitAllowed(
         string host,
-        int port,
         string? userName,
         string? password)
     {

@@ -12,6 +12,9 @@ using Platform.Identity.Exceptions.Sessions;
 using Platform.Identity.Interfaces.Sessions;
 using Platform.Identity.Models.Sessions;
 using Platform.Identity.Services.Audit;
+using Platform.Identity.Interfaces.Accounts;
+using Platform.Identity.Helpers.Accounts;
+
 namespace Platform.Api.Services.Identity;
 
 /// <summary>
@@ -145,19 +148,18 @@ internal sealed class LoginService(
 
         if (check.NewSessionNotificationsEnabled && !string.IsNullOrWhiteSpace(check.Email))
         {
-            try
+            var occurredAt = clock.GetUtcNow().ToString("O");
+
+            var sent = await emailSender.SendAsync(
+                check.Email,
+                "New sign-in to Security Lab",
+                $"A new sign-in to your Security Lab account occurred at {occurredAt} UTC. " +
+                "If this was not you, reset your password and contact support.",
+                ct);
+            if (!sent)
             {
-                var occurredAt = clock.GetUtcNow().ToString("O");
-                await emailSender.SendAsync(
-                    check.Email,
-                    "New sign-in to Security Lab",
-                    $"A new sign-in to your Security Lab account occurred at {occurredAt} UTC. " +
-                    "If this was not you, reset your password and contact support.",
-                    ct);
-            }
-            catch (EmailDeliveryException ex)
-            {
-                EmailDeliveryLogging.SessionNotificationFailed(logger, check.AccountId, ex);
+                EmailDeliveryLogging.SessionNotificationFailed(
+                    logger, check.AccountId);
             }
         }
 

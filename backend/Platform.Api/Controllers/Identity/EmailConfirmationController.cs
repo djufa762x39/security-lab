@@ -3,10 +3,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Platform.Access.Middleware;
-using Platform.Api.Interfaces.Identity;
+using Platform.Identity.Interfaces.Accounts;
 using Platform.Api.Modules.Identity.RateLimiting;
 using Platform.Api.Security.IdentityAccess;
-using Platform.Api.Services.Identity;
+using Platform.Identity.Helpers.Accounts;
 using Platform.Identity.Interfaces;
 
 namespace Platform.Api.Controllers.Identity;
@@ -37,17 +37,14 @@ public sealed class EmailConfirmationController(
             {
                 var baseUrl = (configuration["Frontend:BaseUrl"] ?? "http://localhost:5173").TrimEnd('/');
                 var link = $"{baseUrl}/confirm-email#{grant.Token}";
-                try
+                var sent = await emailSender.SendAsync(
+                    grant.Email,
+                    "Confirm your Security Lab email address",
+                    $"Confirm your email address by opening this one-time link within 24 hours:\n\n{link}",
+                    ct);
+                if (!sent)
                 {
-                    await emailSender.SendAsync(
-                        grant.Email,
-                        "Confirm your Security Lab email address",
-                        $"Confirm your email address by opening this one-time link within 24 hours:\n\n{link}",
-                        ct);
-                }
-                catch (EmailDeliveryException ex)
-                {
-                    EmailDeliveryLogging.ConfirmationRequestFailed(logger, ex);
+                    EmailDeliveryLogging.ConfirmationRequestFailed(logger);
                 }
             }
         }

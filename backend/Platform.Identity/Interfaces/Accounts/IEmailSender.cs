@@ -1,6 +1,10 @@
-namespace Platform.Api.Interfaces.Identity;
+namespace Platform.Identity.Interfaces.Accounts;
 
 public interface IEmailSender
 {
-    Task SendAsync(string recipient, string subject, string body, CancellationToken ct = default);
+    Task<bool> SendAsync(
+        string recipient,
+        string subject,
+        string body,
+        CancellationToken ct = default);
 }

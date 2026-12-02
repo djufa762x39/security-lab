@@ -14,6 +14,7 @@ using Platform.Access.Domain.Enums;
 using Platform.Access.Domain.Models;
 using Platform.Api.Endpoints.Identity;
 using Platform.Api.Interfaces.Identity;
+using Platform.Identity.Interfaces.Accounts;
 using Platform.Api.Services.Identity;
 using Platform.Identity.Interfaces;
 using Platform.Identity.Models;
@@ -38,12 +39,12 @@ public sealed class AccountEndpointAccessTests
 
     private sealed class NoopEmailSender : IEmailSender
     {
-        public Task SendAsync(
+        public Task<bool> SendAsync(
             string recipient,
             string subject,
             string body,
             CancellationToken ct = default) =>
-            Task.CompletedTask;
+            Task.FromResult(true);
     }
 
     private sealed class RecordingAccountRegistration : IAccountRegistration

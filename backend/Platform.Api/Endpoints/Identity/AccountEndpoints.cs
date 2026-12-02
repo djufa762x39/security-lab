@@ -1,7 +1,7 @@
 using Platform.Access.Middleware;
-using Platform.Api.Interfaces.Identity;
 using Platform.Api.Models.Identity;
-using Platform.Api.Services.Identity;
+using Platform.Identity.Interfaces.Accounts;
+using Platform.Identity.Helpers.Accounts;
 using Platform.Identity.Interfaces;
 using Platform.Identity.Enums;
 using Platform.Identity.Models;
@@ -54,20 +54,17 @@ public static class AccountEndpoints
 
             var baseUrl = (configuration["Frontend:BaseUrl"] ?? "http://localhost:5173").TrimEnd('/');
             var link = $"{baseUrl}/confirm-email#{grant.Token}";
-            try
-            {
-                await emailSender.SendAsync(
-                    grant.Email,
-                    "Confirm your Security Lab email address",
-                    $"Confirm your email address by opening this one-time link within 24 hours:\n\n{link}",
-                    cancellationToken);
-            }
-            catch (EmailDeliveryException ex)
+            var sent = await emailSender.SendAsync(
+                grant.Email,
+                "Confirm your Security Lab email address",
+                $"Confirm your email address by opening this one-time link within 24 hours:\n\n{link}",
+                cancellationToken);
+            if (!sent)
             {
                 EmailDeliveryLogging.ConfirmationFailed(
                     loggerFactory.CreateLogger(nameof(AccountEndpoints)),
-                    result.AccountId,
-                    ex);
+                    result.AccountId);
+
                 return Results.Json(
                     new { error = "confirmation_email_unavailable", correlationId },
                     statusCode: StatusCodes.Status503ServiceUnavailable);
